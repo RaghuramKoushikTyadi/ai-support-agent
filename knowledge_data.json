@@ -1,0 +1,172 @@
+{
+  "policies": [
+
+    {
+      "id": "order_cancellation",
+      "keywords": ["cancel", "cancel order", "order cancellation"],
+      "summary": "Cancel order before shipping.",
+      "conditions": [
+        {"if": "order_not_shipped", "then": "allow_cancellation"},
+        {"if": "order_shipped", "then": "deny_and_suggest_return"}
+      ],
+      "required_info": ["order_id"],
+      "action_type": "escalate"
+    },
+
+    {
+      "id": "subscription_cancellation",
+      "keywords": ["subscription cancel", "cancel subscription"],
+      "summary": "Cancel subscription before billing.",
+      "conditions": [
+        {"if": "before_billing_cycle", "then": "allow_cancellation"},
+        {"if": "after_billing", "then": "no_refund_next_cycle_only"}
+      ],
+      "required_info": ["account_id"],
+      "action_type": "escalate"
+    },
+
+    {
+      "id": "refund_policy",
+      "keywords": ["refund", "money back"],
+      "summary": "Refund after return inspection.",
+      "conditions": [
+        {"if": "returned_and_inspected", "then": "refund_5_7_days"},
+        {"if": "credit_card", "then": "extra_3_5_days"},
+        {"if": "upi_wallet", "then": "instant_or_24h"},
+        {"if": "final_sale", "then": "deny_refund"}
+      ],
+      "required_info": ["order_id"],
+      "action_type": "escalate"
+    },
+
+    {
+      "id": "return_policy",
+      "keywords": ["return", "send back"],
+      "summary": "Return within 30 days unused.",
+      "conditions": [
+        {"if": "within_30_days", "then": "allow_return"},
+        {"if": "unused_with_tags", "then": "accept_return"},
+        {"if": "used_or_damaged_by_user", "then": "deny_return"}
+      ],
+      "required_info": ["order_id"],
+      "action_type": "escalate"
+    },
+
+    {
+      "id": "damaged_items",
+      "keywords": ["damaged", "broken", "defective"],
+      "summary": "Report damage within 48 hours.",
+      "conditions": [
+        {"if": "reported_within_48h", "then": "replace_or_refund"},
+        {"if": "no_proof", "then": "request_photos"},
+        {"if": "late_report", "then": "deny_claim"}
+      ],
+      "required_info": ["order_id", "photo"],
+      "action_type": "escalate"
+    },
+
+    {
+      "id": "wrong_item",
+      "keywords": ["wrong item", "incorrect product"],
+      "summary": "Wrong items replaced free.",
+      "conditions": [
+        {"if": "wrong_item_confirmed", "then": "replace_free"},
+        {"if": "return_required", "then": "provide_label"}
+      ],
+      "required_info": ["order_id", "photo"],
+      "action_type": "escalate"
+    },
+
+    {
+      "id": "missing_items",
+      "keywords": ["missing item", "item not received"],
+      "summary": "Report missing items within 7 days.",
+      "conditions": [
+        {"if": "multiple_shipments", "then": "check_remaining"},
+        {"if": "confirmed_missing", "then": "refund_or_reship"}
+      ],
+      "required_info": ["order_id"],
+      "action_type": "escalate"
+    },
+
+    {
+      "id": "order_tracking",
+      "keywords": ["track", "tracking", "where is my order"],
+      "summary": "Track order using tracking ID.",
+      "conditions": [
+        {"if": "tracking_available", "then": "show_status"},
+        {"if": "no_update_3_days", "then": "contact_support"},
+        {"if": "international", "then": "limited_tracking"}
+      ],
+      "required_info": ["tracking_id"],
+      "action_type": "inform"
+    },
+
+    {
+      "id": "shipping_policy",
+      "keywords": ["shipping", "delivery time"],
+      "summary": "Shipping timelines vary by type.",
+      "conditions": [
+        {"if": "standard", "then": "3_7_days"},
+        {"if": "express", "then": "1_3_days"},
+        {"if": "international", "then": "10_20_days"},
+        {"if": "above_50", "then": "free_shipping"}
+      ],
+      "required_info": [],
+      "action_type": "inform"
+    },
+
+    {
+      "id": "payment_issues",
+      "keywords": ["payment failed", "transaction failed"],
+      "summary": "Payment issues due to bank or system.",
+      "conditions": [
+        {"if": "incorrect_details", "then": "retry_correct"},
+        {"if": "insufficient_balance", "then": "retry_payment"},
+        {"if": "gateway_error", "then": "wait_or_retry"},
+        {"if": "multiple_failures", "then": "contact_bank"}
+      ],
+      "required_info": [],
+      "action_type": "inform"
+    },
+
+    {
+      "id": "account_access",
+      "keywords": ["login issue", "cannot login"],
+      "summary": "Recover account using email.",
+      "conditions": [
+        {"if": "forgot_password", "then": "reset_link"},
+        {"if": "locked_account", "then": "verify_identity"}
+      ],
+      "required_info": ["email"],
+      "action_type": "inform"
+    },
+
+    {
+      "id": "technical_issues",
+      "keywords": ["bug", "not working", "error"],
+      "summary": "Basic troubleshooting steps.",
+      "conditions": [
+        {"if": "browser_issue", "then": "clear_cache"},
+        {"if": "app_issue", "then": "restart_app"},
+        {"if": "persistent_issue", "then": "escalate"}
+      ],
+      "required_info": [],
+      "action_type": "escalate"
+    },
+
+    {
+      "id": "warranty_claim",
+      "keywords": ["warranty", "claim warranty"],
+      "summary": "Warranty covers manufacturing defects.",
+      "conditions": [
+        {"if": "within_warranty_period", "then": "accept_claim"},
+        {"if": "misuse_detected", "then": "deny_claim"},
+        {"if": "valid_claim", "then": "repair_or_replace"}
+      ],
+      "required_info": ["order_id", "proof"],
+      "action_type": "escalate"
+    }
+
+  ]
+}
